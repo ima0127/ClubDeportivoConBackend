@@ -1,0 +1,178 @@
+*
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "segoe ui", Tahoma, Geneva, Verdana, sans-serif;
+}
+body
+{
+    background-color: #f0f2f5;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+  
+}
+
+
+header
+{
+    background: #273c75;
+    color: white;
+    padding: 20px;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 20px;
+    border-radius: 10px;
+
+}
+.btnReserva{
+    width: 200px;
+    border: none;
+    background: #345ac2;
+    height: 45px;
+}
+.btnReserva:hover{
+    background: #4c6ef5;
+
+}
+#resPendiente{
+    color: rgb(238, 233, 233);
+    text-decoration: none;
+    cursor: pointer;
+}
+#resPendiente:hover{
+    color: white;
+}
+.titulo
+{
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: white;
+}
+main
+{
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 1200px;
+}
+form
+{
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 700px;
+}
+label
+{
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+#btnPlus{
+    background: white;
+    color: black;
+    border: 2px solid black;
+    width: 50px;
+    height: 50px;
+    
+}
+input, select 
+{
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+
+}
+
+input:focus, select:focus 
+{
+    border-color: #273c75;
+}
+button
+{
+    background: #02c926;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+button:hover
+{
+    background: #3ee899;
+}
+button[type="reset"]
+{
+    background: #f55115;
+}
+button[type="reset"]:hover
+{
+    background: #f86935;
+}
+.result
+{
+    margin-top: 20px;
+    padding: 15px;
+    background: #dff9fb;
+    border: 1px solid #c7ecee;
+    border-radius: 5px;
+    font-size: 1.1rem;
+    color: #22a6b3;
+}
+.btnMenu {
+    align-self: center; /* centra el botón dentro del flex del form */
+    width: 150px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #273c75;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btnFunciones
+{
+    background: #273c75;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin: 5px 5px;
+}
+.btnFunciones:hover
+{
+    background: #4c6ef5;
+}
+.navMenu
+{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+@media (max-width: 600px)
+{
+    body                                       
+    {
+        padding: 15px;
+    }
+    main
+    {
+        padding: 15px;
+    }
+}
