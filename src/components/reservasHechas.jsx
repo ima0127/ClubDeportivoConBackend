@@ -1,43 +1,30 @@
 import React, { useState, useEffect } from "react";
-import { initializeApp } from "firebase/app";
-import { getFirestore, collection, getDocs } from "firebase/firestore";
 import "../reservas.css";
 import "../resPendiente.css";
-
-// Configuración Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyC4Lvo-Gwz2_gdo9Qv8N21PiEk1fCp9nDs",
-  authDomain: "proyecto-de-prueba-58604.firebaseapp.com",
-  projectId: "proyecto-de-prueba-58604",
-  storageBucket: "proyecto-de-prueba-58604.firebasestorage.app",
-  messagingSenderId: "860084919327",
-  appId: "1:860084919327:web:851f4db008707ec263492a",
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
 
 const ReservasHechas = () => {
   const [reservas, setReservas] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const cargarReservas = async () => {
-    setLoading(true);
-    try {
-      const querySnapshot = await getDocs(collection(db, "reservas"));
-      const lista = [];
-      querySnapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        if (data.estado === "hecha") {
-          lista.push({ id: docSnap.id, ...data });
-        }
-      });
-      setReservas(lista);
-    } catch (error) {
-      console.error("Error al cargar reservas:", error);
+const cargarReservas = async () => {
+  setLoading(true);
+  try {
+    const res = await fetch("http://localhost/club-backend/listarReservas.php");
+    const json = await res.json(); // json = { success: true, data: [...] }
+
+    if (json.success) {
+      const hechas = json.data.filter(r => r.estado === "hecha");
+      setReservas(hechas);
+    } else {
+      console.error("Error en el backend:", json.error);
+      setReservas([]);
     }
-    setLoading(false);
-  };
+  } catch (err) {
+    console.error("Error al cargar reservas:", err);
+    setReservas([]);
+  }
+  setLoading(false);
+};
 
   useEffect(() => {
     cargarReservas();
@@ -61,12 +48,14 @@ const ReservasHechas = () => {
               <p><strong>Hora de inicio:</strong> {reserva.hora}</p>
               <p><strong>Duración:</strong> {reserva.duracion} horas</p>
             </div>
-            {reserva.utensilios && (
+            {reserva.utensilios && reserva.utensilios.length > 0 && (
               <div className="utensilios-box">
                 <h3>Utensilios Reservados</h3>
                 <ul>
                   {reserva.utensilios.map((u, i) => (
-                    <li key={i}>{u} — <strong>{reserva.cantidad[i]} unidad(es)</strong></li>
+                    <li key={i}>
+                      {u} — <strong>{reserva.cantidad[i]} unidad(es)</strong>
+                    </li>
                   ))}
                 </ul>
               </div>

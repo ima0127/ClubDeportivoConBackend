@@ -2,62 +2,77 @@ import React, { useState, useEffect } from "react";
 import "../reservas.css";
 import "../resPendiente.css";
 
-// Firebase
-import { initializeApp } from "firebase/app";
-import {
-  getFirestore,
-  collection,
-  getDocs,
-  deleteDoc,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
-
-// Configuración de Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyC4Lvo-Gwz2_gdo9Qv8N21PiEk1fCp9nDs",
-  authDomain: "proyecto-de-prueba-58604.firebaseapp.com",
-  projectId: "proyecto-de-prueba-58604",
-  storageBucket: "proyecto-de-prueba-58604.firebasestorage.app",
-  messagingSenderId: "860084919327",
-  appId: "1:860084919327:web:851f4db008707ec263492a",
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
 const ReservasPendientes = () => {
   const [reservas, setReservas] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Cargar reservas desde Firebase
-  const cargarReservas = async () => {
-    setLoading(true);
-    const querySnapshot = await getDocs(collection(db, "reservas"));
-    const lista = [];
-    querySnapshot.forEach((docSnap) => {
-      lista.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    setReservas(lista);
-    setLoading(false);
-  };
+  // Cargar reservas pendientes desde el backend
+const cargarReservas = async () => {
+  setLoading(true);
+  try {
+    const res = await fetch("http://localhost/club-backend/listarReservas.php");
+    const json = await res.json(); // json = { success: true, data: [...] }
 
-  // Eliminar reserva
-  const eliminarReserva = async (id) => {
-    if (window.confirm("¿Seguro que deseas cancelar esta reserva?")) {
-      await deleteDoc(doc(db, "reservas", id));
-      alert("Reserva eliminada con éxito");
-      cargarReservas();
+    if (json.success) {
+      const hechas = json.data.filter(r => r.estado === "hecha");
+      setReservas(hechas);
+    } else {
+      console.error("Error en el backend:", json.error);
+      setReservas([]);
     }
-  };
+  } catch (err) {
+    console.error("Error al cargar reservas:", err);
+    setReservas([]);
+  }
+  setLoading(false);
+};
 
-  // Editar duración
+
+  // Eliminar reserva usando backend
+  const eliminarReserva = async (id) => {
+  if (window.confirm("¿Seguro que deseas cancelar esta reserva?")) {
+    try {
+      const res = await fetch(`http://localhost/club-backend/eliminarReservas.php`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert("Reserva eliminada con éxito");
+        cargarReservas(); // recarga la lista
+      } else {
+        alert("Error al eliminar la reserva");
+      }
+    } catch (err) {
+      console.error("Error al eliminar reserva:", err);
+      alert("Ocurrió un error al eliminar la reserva");
+    }
+  }
+};
+
+
+  // Editar duración usando backend
   const editarReserva = async (id) => {
     const nuevaDuracion = prompt("Ingrese nueva duración (horas):");
     if (nuevaDuracion) {
-      await updateDoc(doc(db, "reservas", id), { duracion: nuevaDuracion });
-      alert("Reserva modificada correctamente");
-      cargarReservas();
+      try {
+        const res = await fetch(`http://localhost/club-backend/actualizarReservas.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, duracion: nuevaDuracion })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert("Reserva modificada correctamente");
+          cargarReservas();
+        } else {
+          alert("Error al modificar la reserva");
+        }
+      } catch (err) {
+        console.error("Error al actualizar reserva:", err);
+        alert("Ocurrió un error al modificar la reserva");
+      }
     }
   };
 
@@ -67,8 +82,6 @@ const ReservasPendientes = () => {
 
   return (
     <div>
-
-
       <header>
         <h1 className="titulo">Reservas Pendientes</h1>
       </header>

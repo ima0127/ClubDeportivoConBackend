@@ -1,23 +1,6 @@
 import { useState } from "react";
 import "./reservas.css";
 
-// Firebase
-import { initializeApp } from "firebase/app";
-import { getFirestore, collection, addDoc } from "firebase/firestore";
-
-// Config Firebase
-const firebaseConfig = {
-  apiKey: "AIzaSyC4Lvo-Gwz2_gdo9Qv8N21PiEk1fCp9nDs",
-  authDomain: "proyecto-de-prueba-58604.firebaseapp.com",
-  projectId: "proyecto-de-prueba-58604",
-  storageBucket: "proyecto-de-prueba-58604.firebasestorage.app",
-  messagingSenderId: "860084919327",
-  appId: "1:860084919327:web:851f4db008707ec263492a",
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-
 function Reservas() {
   const [mostrarFacilidades, setMostrarFacilidades] = useState(false);
   const [mostrarUtensilios, setMostrarUtensilios] = useState(false);
@@ -45,25 +28,40 @@ function Reservas() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const datosReserva = {
+      socio: e.target.socio.value,
+      facilidad: mostrarFacilidades ? e.target.facilidad.value : "",
+      utensilios: mostrarUtensilios ? utensilios.map(u => u.value) : [],
+      cantidad: mostrarUtensilios ? utensilios.map(u => u.cantidad) : [],
+      fecha: e.target.fecha.value,
+      hora: e.target.hora.value,
+      duracion: e.target.duracion.value,
+      estado: "hecha"
+    };
+
     try {
-      await addDoc(collection(db, "reservas"), {
-        socio: e.target.socio.value,
-        facilidad: e.target.facilidad ? e.target.facilidad.value : "",
-        utensilios: mostrarUtensilios ? utensilios.map(u => u.value) : [],
-        cantidad: mostrarUtensilios ? utensilios.map(u => u.cantidad) : [],
-        fecha: e.target.fecha.value,
-        hora: e.target.hora.value,
-        duracion: e.target.duracion.value,
-        estado: "hecha" 
+      const res = await fetch("http://localhost/club-backend/guardarReservas.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datosReserva)
       });
-      alert("Reserva guardada correctamente");
-      e.target.reset();
-      setMostrarFacilidades(false);
-      setMostrarUtensilios(false);
-      setUtensilios([{ id: 1, value: "", cantidad: 1 }]);
-    } catch (error) {
-      console.error("Error al guardar reserva:", error);
-      alert("Ocurrió un error al guardar la reserva");
+
+      const data = await res.json();
+
+      if (data.success) {
+        alert("Reserva guardada correctamente");
+        e.target.reset();
+        setMostrarFacilidades(false);
+        setMostrarUtensilios(false);
+        setUtensilios([{ id: 1, value: "", cantidad: 1 }]);
+      } else {
+        alert("Error al guardar reserva: " + data.error);
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Error de conexión con el backend");
     }
   };
 
@@ -72,6 +70,16 @@ function Reservas() {
       <header>
         <h1 className="titulo">Reservas</h1>
       </header>
+      <div className="header-bottom">
+        <div className="menu-right">
+          <ul>
+            <li onClick={() => navigate("/")}>Home</li>
+            <li onClick={() => navigate("/cobros")}>Cobros</li>
+            <li onClick={() => navigate("/reservas")}>Reservas</li>
+            <li onClick={() => navigate("/historial")}>Socios agregados</li>
+          </ul>
+        </div>
+      </div>
 
       <main>
         <form id="formReservas" onSubmit={handleSubmit}>
@@ -184,8 +192,8 @@ function Reservas() {
             ))}
           </select>
 
-          <button class="btnMenu" type="submit">Guardar</button>
-          <button class="btnMenu" type="reset">Borrar</button>
+          <button className="btnMenu" type="submit">Guardar</button>
+          <button className="btnMenu" type="reset">Borrar</button>
         </form>
       </main>
     </div>
